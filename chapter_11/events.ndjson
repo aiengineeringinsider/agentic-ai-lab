@@ -1,0 +1,8 @@
+{"type": "run.started", "run_id": "r_8f2", "seq": 1, "goal_interpreted": "Compare Q3 churn across the EU and UK segments", "estimated_steps": 6, "autonomy_level": 3}
+{"type": "plan.ready", "run_id": "r_8f2", "seq": 2, "subgoals": ["pull churn by segment", "identify drivers", "compare against Q2"], "editable": true}
+{"type": "step.started", "run_id": "r_8f2", "seq": 3, "step": 1, "of": 6, "label": "Querying the churn warehouse", "tool": "run_sql_select"}
+{"type": "step.finding", "run_id": "r_8f2", "seq": 4, "step": 1, "summary": "EU churn 4.1%, UK churn 6.8% for Q3", "sources": [{"id": "wh:churn_q3", "uri": "warehouse://analytics/churn_q3"}], "confidence": 0.91}
+{"type": "step.waiting", "run_id": "r_8f2", "seq": 5, "step": 2, "dependency": "billing-api", "elapsed_ms": 4200, "timeout_ms": 8000, "on_timeout": "continue_without"}
+{"type": "approval.required", "run_id": "r_8f2", "seq": 6, "action": {"tool": "send_email", "to": "segment-leads@example.com", "subject": "Q3 churn review", "body_preview": "UK churn rose to 6.8%..."}, "effect": "Sends an external email to 12 recipients. Not reversible.", "evidence_ids": ["wh:churn_q3", "wh:churn_q2"], "expires_at": "2026-08-21T11:40:00Z"}
+{"type": "degraded", "run_id": "r_8f2", "seq": 7, "rung": 2, "disclosure": "Billing data was unavailable. Figures exclude  mid-quarter plan changes."}
+{"type": "run.completed", "run_id": "r_8f2", "seq": 8, "answer_markdown": "## Q3 churn comparison\n...", "citations": [{"id": "wh:churn_q3", "uri": "warehouse://analytics/churn_q3"}], "not_covered": ["mid-quarter plan changes"], "undo_token": "u_7c31", "cost_usd": 0.084, "elapsed_ms": 38400}

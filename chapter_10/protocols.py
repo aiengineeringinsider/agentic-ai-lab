@@ -29,6 +29,19 @@ class PinMismatch(RuntimeError):
     pass
 
 
+@dataclass(frozen=True, slots=True)
+class SamplingResult:
+    """What the client returns to a server that asked for a completion."""
+    ok: bool
+    text: str = ""
+    reason: str = ""
+    max_tokens: int = 0
+
+    @classmethod
+    def refused(cls, reason: str) -> "SamplingResult":
+        return cls(ok=False, reason=reason)
+
+
 class HardenedMcpClient:
     def __init__(self, transport, pin: ServerPin, audit) -> None:
         self._transport = transport
@@ -78,6 +91,20 @@ class HardenedMcpClient:
             "mcp.sampling", server=self._pin.server_id, max_tokens=capped
         )
         return await self._run_completion(request, max_tokens=capped)
+
+    async def _run_completion(self, request, max_tokens: int) -> SamplingResult:
+        """Not printed in the book: run the host's own model for the server.
+
+        The host chooses the model, never the server. The lab uses the local
+        Ollama client, which falls back to a deterministic reply offline.
+        """
+        from shared.models import LocalModelClient
+
+        prompt = getattr(request, "prompt", None) or str(getattr(request, "messages", ""))
+        text = LocalModelClient().generate(prompt, system=getattr(request, "system", None))
+        # Crude cap in words; a real host passes max_tokens to the model call.
+        return SamplingResult(ok=True, text=" ".join(text.split()[:max_tokens]),
+                              max_tokens=max_tokens)
 
     @staticmethod
     def _hash_descriptions(tools) -> str:

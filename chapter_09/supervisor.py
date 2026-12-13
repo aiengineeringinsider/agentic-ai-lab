@@ -170,6 +170,34 @@ class Supervisor:
             return WorkerOutcome(agent, False, "", (), 0, 0.0, f"{type(exc).__name__}")
 
 
+@dataclass(slots=True)
+class Position:
+    """One agent's claim on a topic, with the evidence it cited."""
+    agent: str
+    claim: str
+    evidence: tuple[dict, ...]
+
+
+@dataclass(slots=True)
+class Conflict:
+    topic: str
+    positions: list[Position]
+    winner: str | None = None
+    policy: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class Resolution:
+    conclusion: str
+    conflicts: tuple[Conflict, ...]
+    policy: str
+
+
+def _source_count(position: Position) -> int:
+    """Independent sources, counted by source_id rather than by citation."""
+    return len({e["source_id"] for e in position.evidence})
+
+
 class ConflictResolver:
     """Resolves incompatible worker conclusions with a recorded policy."""
 
@@ -210,6 +238,53 @@ class ConflictResolver:
             conflicts=tuple(conflicts),
             policy="mixed",
         )
+
+    # ---- Supporting code not printed in the book ------------------------
+    @staticmethod
+    def _detect(outcomes: Sequence[WorkerOutcome]) -> list[Conflict]:
+        """Two agents conflict when their evidence makes different claims on
+        the same topic. Evidence items carry ``topic`` and ``claim`` keys;
+        items without them cannot conflict and are ignored here."""
+        by_topic: dict[str, dict[str, Position]] = {}
+        for outcome in outcomes:
+            for item in outcome.evidence:
+                topic, claim = item.get("topic"), item.get("claim")
+                if topic is None or claim is None:
+                    continue
+                key = f"{outcome.agent}\x1f{claim}"
+                positions = by_topic.setdefault(topic, {})
+                if key in positions:
+                    positions[key].evidence += (item,)
+                else:
+                    positions[key] = Position(outcome.agent, claim, (item,))
+        conflicts = []
+        for topic, positions in by_topic.items():
+            if len({p.claim for p in positions.values()}) > 1:
+                conflicts.append(Conflict(topic, list(positions.values())))
+        return conflicts
+
+    @staticmethod
+    def _merge(conclusions: Sequence[str]) -> str:
+        seen: list[str] = []
+        for text in conclusions:
+            text = text.strip()
+            if text and text not in seen:
+                seen.append(text)
+        return "\n".join(seen)
+
+    def _merge_with_conflicts(self, outcomes: Sequence[WorkerOutcome],
+                              conflicts: Sequence[Conflict]) -> str:
+        """Keep every conclusion, then state each conflict and how it was
+        settled, so the synthesiser never hides a disagreement."""
+        lines = [self._merge([o.conclusion for o in outcomes])]
+        for conflict in conflicts:
+            if conflict.winner is None:
+                claims = "; ".join(f"{p.agent}: {p.claim}" for p in conflict.positions)
+                lines.append(f"[UNRESOLVED {conflict.topic}] escalated to a human ({claims})")
+            else:
+                won = next((p.claim for p in conflict.positions if p.agent == conflict.winner), "")
+                lines.append(f"[{conflict.topic}] {won} (by {conflict.policy}, from {conflict.winner})")
+        return "\n".join(line for line in lines if line)
 
 
 class SagaStatus(str, Enum):

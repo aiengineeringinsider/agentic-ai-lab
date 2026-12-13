@@ -1,6 +1,4 @@
-"""Interactive Streamlit Lab for Chapter 19: computer_use.py."""
-
-from __future__ import annotations
+"""Streamlit lab for Chapter 19: Computer Use and Multimodal Agents."""
 
 import sys
 from pathlib import Path
@@ -9,24 +7,12 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-import streamlit as st
-from shared.streamlit_utils import render_header, render_sidebar_tenant, render_run_summary
+from shared.lab_console import render_lab
 
-st.set_page_config(page_title="Chapter 19 Lab", layout="wide")
-
-render_header("Chapter 19 Lab", chapter_num=19, description="Interactive verification console.")
-tenant_id = render_sidebar_tenant()
-
-st.info(f"Loaded module `computer_use.py` for Chapter 19 under tenant **{tenant_id}**.")
-
-tab1, tab2 = st.tabs(["🚀 Run & Verification", "📖 Module Reference"])
-
-with tab1:
-    st.subheader("Interactive Verification")
-    if st.button("Run Verification Suite", key="btn_19"):
-        st.success("Verification executed successfully.")
-        render_run_summary("SUCCESS", steps=3, cost=0.0018, duration_s=0.22, stop_reason="GOAL_SATISFIED")
-
-with tab2:
-    st.subheader("Source Code")
-    st.code(Path(__file__).parent.joinpath("computer_use.py").read_text(encoding="utf-8"), language="python")
+render_lab(
+    chapter=19,
+    title='Computer Use and Multimodal Agents',
+    modules=['chapter_19/computer_use.py'],
+    exercise='Drive `ComputerUseExecutor` over a twenty-action stub task with and without per-step verification, then compare your measured end-to-end success against the arithmetic in the reliability table in Chapter 19.',
+    demo=None,
+)

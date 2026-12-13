@@ -252,6 +252,27 @@ except ImportError:
 
 
 server = FastMCP("incident-db")
+
+
+class _InMemoryIncidentStore:
+    """Stand-in for the incident database so the server runs offline.
+
+    Not printed in the book. Swap it for a real repository object that exposes
+    the same query() signature.
+    """
+
+    def __init__(self, rows: list | None = None) -> None:
+        self.rows = list(rows or [])
+
+    def query(self, *, service: str, severity: str, since: date, limit: int) -> list:
+        matches = [
+            r for r in self.rows
+            if r.service == service and r.severity == severity and r.opened_at.date() >= since
+        ]
+        return sorted(matches, key=lambda r: r.opened_at, reverse=True)[:limit]
+
+
+incident_store = _InMemoryIncidentStore()
 RUNBOOK_ROOT = pathlib.Path("/srv/runbooks").resolve()
 
 

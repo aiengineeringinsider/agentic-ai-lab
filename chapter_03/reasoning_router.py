@@ -248,3 +248,54 @@ class RewooExecutor:
         # An unavailable tool yields a typed marker rather than an exception,
         # so the synthesiser can state honestly what it could not obtain.
         return outcome.value if outcome.ok else f"[unavailable: {outcome.status}]"
+
+
+# --------------------------------------------------------------------------
+# Supporting code not printed in the book: plan parsing and validation.
+# --------------------------------------------------------------------------
+_STEP_LINE = re.compile(
+    r"^\s*(?:#E)?(\d+)\s*[.):=-]?\s*(.*?)\s*([A-Za-z_][\w.-]*)\[(.*)\]\s*$"
+)
+MAX_PLAN_STEPS = 8
+
+
+def _parse_plan(text: str) -> list[PlanStep]:
+    """Parse lines such as ``1. Find the policy -> search[refund policy]``.
+
+    The rationale is whatever precedes the tool call; separators like ``->``
+    and ``:`` are stripped. Lines that are not steps are ignored, and a plan
+    with no parseable step is an error rather than an empty plan.
+    """
+    steps: list[PlanStep] = []
+    for line in text.splitlines():
+        match = _STEP_LINE.match(line)
+        if not match:
+            continue
+        index, rationale, tool, argument = match.groups()
+        rationale = rationale.strip().rstrip("-:>=").strip()
+        steps.append(PlanStep(int(index), rationale, tool, argument.strip()))
+    if not steps:
+        raise ValueError("planner returned no parseable steps")
+    if len(steps) > MAX_PLAN_STEPS:
+        raise ValueError(f"plan has {len(steps)} steps, limit is {MAX_PLAN_STEPS}")
+    return steps
+
+
+def _assert_acyclic(steps: list[PlanStep]) -> None:
+    """Every placeholder must point at an earlier, existing step.
+
+    Requiring strictly earlier references is sufficient for acyclicity and is
+    simple to explain: a plan can never wait on its own future.
+    """
+    seen: set[int] = set()
+    indices = [s.index for s in steps]
+    if len(indices) != len(set(indices)):
+        raise ValueError("duplicate step numbers in plan")
+    for step in sorted(steps, key=lambda s: s.index):
+        unknown = step.dependencies() - seen
+        if unknown:
+            raise ValueError(
+                f"step {step.index} references #E{sorted(unknown)[0]} which is not an earlier step"
+            )
+        seen.add(step.index)
+

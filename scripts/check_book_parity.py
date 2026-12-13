@@ -9,8 +9,8 @@ It extracts every class and function definition from the LaTeX listings in the
 ebook chapters, then confirms each one is importable from the lab. Anything
 missing is reported with the chapter that shows it.
 
-    python scripts/check_book_parity.py --ebook ../v2-ebook
-    python scripts/check_book_parity.py --ebook ../v2-ebook --json
+    python scripts/check_book_parity.py --ebook ../agentic-ai-system-design-2027/source
+    python scripts/check_book_parity.py --ebook ../agentic-ai-system-design-2027/source --json
 
 Exit code 0 means the book and the lab agree. Exit code 1 means they do not.
 """
@@ -73,7 +73,7 @@ def symbols_in_lab(lab_dir: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--ebook", default=str(PROJECT_ROOT.parent / "v2-ebook"),
+        "--ebook", default=str(PROJECT_ROOT.parent / "agentic-ai-system-design-2027" / "source"),
         help="directory holding the chapter_*.tex files",
     )
     parser.add_argument("--lab", default=str(PROJECT_ROOT))

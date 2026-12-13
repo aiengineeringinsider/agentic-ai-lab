@@ -1,0 +1,13 @@
+{
+  "run_id": "run_7f3a",
+  "goal_ref": "goal@v1",
+  "entry": 212,
+  "fencing_token": 41,
+  "milestone": "migrate billing module to async client",
+  "status": "verified",
+  "evidence": {"tests": "billing/* 148 passed", "commit": "c91e2d0"},
+  "decisions": ["keep sync wrapper for the export job until milestone 9"],
+  "failed_approaches": ["codemod v1 broke decorators; do not retry"],
+  "next": "migrate invoices module",
+  "budget_remaining": {"steps": 1840, "usd": 37.20, "wall_clock_h": 19.5}
+}

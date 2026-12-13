@@ -1,6 +1,4 @@
-"""Interactive Streamlit Lab for Chapter 10: protocols.py."""
-
-from __future__ import annotations
+"""Streamlit lab for Chapter 10: Agent Communication Protocols."""
 
 import sys
 from pathlib import Path
@@ -9,24 +7,12 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-import streamlit as st
-from shared.streamlit_utils import render_header, render_sidebar_tenant, render_run_summary
+from shared.lab_console import render_lab
 
-st.set_page_config(page_title="Chapter 10 Lab", layout="wide")
-
-render_header("Chapter 10 Lab", chapter_num=10, description="Interactive verification console.")
-tenant_id = render_sidebar_tenant()
-
-st.info(f"Loaded module `protocols.py` for Chapter 10 under tenant **{tenant_id}**.")
-
-tab1, tab2 = st.tabs(["🚀 Run & Verification", "📖 Module Reference"])
-
-with tab1:
-    st.subheader("Interactive Verification")
-    if st.button("Run Verification Suite", key="btn_10"):
-        st.success("Verification executed successfully.")
-        render_run_summary("SUCCESS", steps=3, cost=0.0018, duration_s=0.22, stop_reason="GOAL_SATISFIED")
-
-with tab2:
-    st.subheader("Source Code")
-    st.code(Path(__file__).parent.joinpath("protocols.py").read_text(encoding="utf-8"), language="python")
+render_lab(
+    chapter=10,
+    title='Agent Communication Protocols',
+    modules=['chapter_10/protocols.py'],
+    exercise='Connect `HardenedMcpClient` to a stub transport, then change one tool description and confirm the pin check refuses the connection before any call is made.',
+    demo=None,
+)
