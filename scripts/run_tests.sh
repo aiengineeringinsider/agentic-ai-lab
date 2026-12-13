@@ -14,8 +14,8 @@ if [[ "$TARGET" == "unit" || "$TARGET" == "all" ]]; then
 fi
 
 if [[ "$TARGET" == "parity" || "$TARGET" == "all" ]]; then
-    echo "Checking parity between v2-ebook and agentic-ai-lab..."
-    python3 scripts/check_book_parity.py --ebook ../v2-ebook --lab .
+    echo "Checking parity between the 2027 book source and agentic-ai-lab..."
+    python3 scripts/check_book_parity.py --ebook "${EBOOK_DIR:-../agentic-ai-system-design-2027/source}" --lab .
 fi
 
 echo "All test targets completed successfully."

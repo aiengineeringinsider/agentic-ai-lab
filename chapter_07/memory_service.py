@@ -210,6 +210,8 @@ class MemoryService:
             cost = self._count(evidence.text) + 12      # citation overhead
             if used + cost > max_tokens:
                 continue
+            packed.append(evidence)
+            used += cost
         return packed
 
 

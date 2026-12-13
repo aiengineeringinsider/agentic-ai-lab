@@ -1,0 +1,26 @@
+{
+  "lockfile_version": 2,
+  "servers": {
+    "crm-mcp": {
+      "source": "registry.internal/crm-mcp",
+      "version": "3.4.1",
+      "artifact_sha256": "9c1e...b2",
+      "tool_descriptions_sha256": "47aa...0f",
+      "approved_scopes": ["crm:read", "crm:notes:write"],
+      "reviewed_by": "platform-security",
+      "reviewed_at": "2026-11-02"
+    }
+  },
+  "skills": {
+    "quarterly-report": {
+      "version": "1.2.0",
+      "body_sha256": "e05d...7c",
+      "resources_sha256": "11b9...a4"
+    }
+  },
+  "policy": {
+    "unpinned": "refuse",
+    "description_drift": "disable_and_alert",
+    "new_scope_request": "require_review"
+  }
+}

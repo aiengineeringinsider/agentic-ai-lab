@@ -10,12 +10,25 @@ them wastes budget deterministically.
 
 import random
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, TypeVar
 
 T = TypeVar("T")
 
 RETRYABLE = {"UNAVAILABLE", "TIMEOUT", "RATE_LIMITED"}
+
+
+@dataclass(frozen=True, slots=True)
+class ToolResult:
+    """Minimal typed outcome used by the drill (Chapter 5 has the full one)."""
+    status: str
+    value: object = None
+    metadata: dict = field(default_factory=dict)
+
+
+def _deadline_result() -> ToolResult:
+    """Returned when the next backoff would cross the caller's deadline."""
+    return ToolResult("TIMEOUT", metadata={"reason": "deadline_exceeded"})
 
 
 @dataclass(frozen=True, slots=True)

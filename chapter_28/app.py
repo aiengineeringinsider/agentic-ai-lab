@@ -1,6 +1,4 @@
-"""Interactive Streamlit Lab for Chapter 28: design_drills.py."""
-
-from __future__ import annotations
+"""Streamlit lab for Chapter 28: System Design Interview: Agentic Systems."""
 
 import sys
 from pathlib import Path
@@ -9,24 +7,12 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-import streamlit as st
-from shared.streamlit_utils import render_header, render_sidebar_tenant, render_run_summary
+from shared.lab_console import render_lab
 
-st.set_page_config(page_title="Chapter 28 Lab", layout="wide")
-
-render_header("Chapter 28 Lab", chapter_num=28, description="Interactive verification console.")
-tenant_id = render_sidebar_tenant()
-
-st.info(f"Loaded module `design_drills.py` for Chapter 28 under tenant **{tenant_id}**.")
-
-tab1, tab2 = st.tabs(["🚀 Run & Verification", "📖 Module Reference"])
-
-with tab1:
-    st.subheader("Interactive Verification")
-    if st.button("Run Verification Suite", key="btn_28"):
-        st.success("Verification executed successfully.")
-        render_run_summary("SUCCESS", steps=3, cost=0.0018, duration_s=0.22, stop_reason="GOAL_SATISFIED")
-
-with tab2:
-    st.subheader("Source Code")
-    st.code(Path(__file__).parent.joinpath("design_drills.py").read_text(encoding="utf-8"), language="python")
+render_lab(
+    chapter=28,
+    title='System Design Interview: Agentic Systems',
+    modules=['chapter_28/design_drills.py'],
+    exercise='Pick a prompt from `PROMPTS`, run a forty-five minute drill against the `SCRIPT` timings while recording yourself, transcribe the recording, and score it with `python -m chapter_28.design_drills transcript.txt`.',
+    demo='chapter_28.design_drills',
+)
