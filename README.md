@@ -1,4 +1,4 @@
-# agentic-ai-lab
+# Agenti AI System Design Lab
 
 Runnable companion code for **Agentic AI System Design 2027** by AI Engineering Insider (AI Engineering Career Series).
 
@@ -6,7 +6,10 @@ Every class and function printed in the book is in this repository, organised by
 
 - It runs on a laptop and needs no API keys.
 - Language model calls go to a local [Ollama](https://ollama.com) server when one is running. Otherwise they fall back to deterministic offline responses, so the tests always run.
-- A parity check, `scripts/check_book_parity.py`, confirms that the book's listings and this repository agree.
+
+<img width="1241" height="1755" alt="agentic-ai-system-design-2027-1-16_page-0001" src="https://github.com/user-attachments/assets/6d3205e6-2692-4fee-aa33-26c0e73838ef" />
+
+Guide Link: https://shop.beacons.ai/aiengineeringinsider/471d1489-df65-4cf7-a1b0-f62e2bef8e8d
 
 ---
 
